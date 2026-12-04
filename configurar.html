@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redline Frame — Configurador</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/config.css">
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div>
+        <h1>REDLINE <b>FRAME</b></h1>
+        <p>Marco para el chat de Twitch · Configurador</p>
+      </div>
+    </div>
+    <div class="controls" id="controls"></div>
+  </aside>
+
+  <section class="stage">
+    <div class="topbar">
+      <div class="group">
+        <span class="lbl">Dentro del marco</span>
+        <div class="seg" id="mock">
+          <button data-v="real" class="on">Mi chat</button>
+          <button data-v="dark">Ejemplo oscuro</button>
+          <button data-v="light">Ejemplo claro</button>
+          <button data-v="none">Vacío</button>
+        </div>
+      </div>
+      <div class="group">
+        <span class="lbl">Fondo</span>
+        <div class="seg" id="bg">
+          <button data-v="game" class="on">Juego</button>
+          <button data-v="dark">Oscuro</button>
+          <button data-v="light">Claro</button>
+          <button data-v="check">Transparente</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="viewport bg-game" id="viewport">
+      <div class="canvas" id="canvas">
+        <span class="dimtag" id="dimtag"></span>
+        <div class="mock dark" id="mockchat"></div>
+        <div class="frm" id="frm"></div>
+      </div>
+    </div>
+
+    <div class="output">
+      <div class="out-block">
+        <div class="cap"><em>1</em> Dirección para OBS · marco + chat</div>
+        <div class="row">
+          <div class="url"><span id="url"></span></div>
+          <button class="btn primary" id="copy">Copiar URL</button>
+        </div>
+      </div>
+      <div class="out-block">
+        <div class="cap"><em>2</em> Tamaño de la fuente en OBS</div>
+        <div class="place" style="grid-template-columns:1fr 1fr">
+          <div><small>Ancho</small><b id="ow">0</b></div>
+          <div><small>Alto</small><b id="oh">0</b></div>
+        </div>
+      </div>
+      <div class="help" id="help"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">Copiado</div>
+
+  <script src="assets/js/crest.js"></script>
+  <script src="assets/js/frame.js"></script>
+  <script src="assets/js/config.js"></script>
+</body>
+</html>

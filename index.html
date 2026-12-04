@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Redline Frame — Chat</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    /* Capa 1: el chat oficial de Twitch (embed), sin modificar. */
+    #chat { position: absolute; border: 0; background: transparent; z-index: 1; }
+    /* Capa 2: el marco, con la ventana central transparente. */
+    #frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    #frame svg { display: block; width: 100%; height: 100%; }
+    /* Contenedor reservado para la futura animación de redes sociales (por ahora vacío). */
+    #social-slot { position: absolute; overflow: hidden; pointer-events: none; z-index: 3; }
+    #setup {
+      position: absolute; z-index: 1; display: none; align-items: center; justify-content: center; text-align: center;
+      font: 500 14px/1.5 'RL Inter', system-ui, sans-serif; color: rgba(255,255,255,.75); background: #0c0c0f;
+    }
+    #setup b { display: block; font: 800 15px/1.3 'RL Inter Display', system-ui, sans-serif; color: #fff; margin-bottom: 6px; letter-spacing: .02em; }
+    #setup code { color: #fff; background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 4px; }
+    .preload { position: absolute; opacity: 0; pointer-events: none; font: 800 12px 'RL Inter Display'; }
+  </style>
+</head>
+<body>
+  <span class="preload">A</span>
+  <iframe id="chat" title="Chat de Twitch" scrolling="no"></iframe>
+  <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
+  <div id="frame"></div>
+  <div id="social-slot"></div>
+
+  <script src="assets/js/crest.js"></script>
+  <script src="assets/js/frame.js"></script>
+  <script>
+    (function () {
+      var OVERLAP = 4;   // el chat entra unos píxeles por debajo del marco: nunca se ve un filo
+      var params = new URLSearchParams(location.search);
+      var S = RLFrame.fromQuery(location.search);
+      var channel = (params.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
+      var theme = params.get('theme') === 'light' ? 'light' : 'dark';
+      var chatEl = document.getElementById('chat'), setupEl = document.getElementById('setup');
+      var host = document.getElementById('frame'), slot = document.getElementById('social-slot');
+
+      // Chat oficial de Twitch. Twitch exige declarar el dominio que lo muestra (parent).
+      function chatSrc() {
+        var parents = [location.hostname];
+        try {
+          var anc = location.ancestorOrigins;   // por si la página se muestra dentro de otra
+          for (var i = 0; anc && i < anc.length; i++) parents.push(new URL(anc[i]).hostname);
+        } catch (e) {}
+        var q = parents.filter(function (h, i, a) { return h && a.indexOf(h) === i; })
+          .map(function (h) { return 'parent=' + encodeURIComponent(h); }).join('&');
+        return 'https://www.twitch.tv/embed/' + encodeURIComponent(channel) + '/chat?' + q + (theme === 'dark' ? '&darkpopout' : '');
+      }
+
+      function place(el, g) {
+        el.style.left = (g.ix - OVERLAP) + 'px';
+        el.style.top = (g.iy - OVERLAP) + 'px';
+        el.style.width = (g.iw + OVERLAP * 2) + 'px';
+        el.style.height = (g.ih + OVERLAP * 2) + 'px';
+      }
+
+      function render() {
+        var W = Math.max(200, window.innerWidth), H = Math.max(240, window.innerHeight);
+        var res = RLFrame.build(W, H, S), g = res.geo;
+        host.innerHTML = res.svg;
+        place(chatEl, g);
+        place(setupEl, g);
+        var sg = g.slot;
+        slot.style.display = sg ? '' : 'none';
+        if (sg) { slot.style.left = sg.x + 'px'; slot.style.top = sg.y + 'px'; slot.style.width = sg.w + 'px'; slot.style.height = sg.h + 'px'; }
+      }
+
+      function loadChat() {
+        if (!channel) { chatEl.style.display = 'none'; setupEl.style.display = 'flex'; return; }
+        setupEl.style.display = 'none';
+        chatEl.style.display = '';
+        var src = chatSrc();
+        if (chatEl.getAttribute('src') !== src) chatEl.setAttribute('src', src);
+      }
+
+      var t;
+      window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 60); });
+      // Ajustes en vivo desde el configurador
+      window.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'redline-frame:settings') return;
+        var p = new URLSearchParams(e.data.query);
+        S = RLFrame.fromQuery(e.data.query);
+        channel = (p.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
+        theme = p.get('theme') === 'light' ? 'light' : 'dark';
+        render(); loadChat();
+      });
+      render();
+      loadChat();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+    })();
+  </script>
+</body>
+</html>
