@@ -7,7 +7,9 @@
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
     /* Capa 1: el chat oficial de Twitch (embed), sin modificar. */
-    #chat { position: absolute; border: 0; background: transparent; z-index: 1; }
+    /* La ventana muestra solo la franja de mensajes: el encabezado y la caja para escribir quedan fuera de cuadro. */
+    #chatbox { position: absolute; overflow: hidden; z-index: 1; background: #18181b; }
+    #chat { position: absolute; left: 0; width: 100%; border: 0; background: transparent; }
     /* Capa 2: el marco, con la ventana central transparente. */
     #frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
     #frame svg { display: block; width: 100%; height: 100%; }
@@ -24,7 +26,7 @@
 </head>
 <body>
   <span class="preload">A</span>
-  <iframe id="chat" title="Chat de Twitch" scrolling="no"></iframe>
+  <div id="chatbox"><iframe id="chat" title="Chat de Twitch" scrolling="no"></iframe></div>
   <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
   <div id="frame"></div>
   <div id="social-slot"></div>
@@ -38,6 +40,10 @@
       var S = RLFrame.fromQuery(location.search);
       var channel = (params.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
       var theme = params.get('theme') === 'light' ? 'light' : 'dark';
+      // Cuánto del chat de Twitch queda fuera de cuadro (px): arriba el encabezado, abajo la caja para escribir.
+      var CROP_TOP = num(params.get('ctop'), 50), CROP_BOTTOM = num(params.get('cbot'), 118);
+      function num(v, d) { var n = parseInt(v, 10); return isNaN(n) ? d : Math.max(0, Math.min(400, n)); }
+      var boxEl = document.getElementById('chatbox');
       var chatEl = document.getElementById('chat'), setupEl = document.getElementById('setup');
       var host = document.getElementById('frame'), slot = document.getElementById('social-slot');
 
@@ -64,7 +70,9 @@
         var W = Math.max(200, window.innerWidth), H = Math.max(240, window.innerHeight);
         var res = RLFrame.build(W, H, S), g = res.geo;
         host.innerHTML = res.svg;
-        place(chatEl, g);
+        place(boxEl, g);
+        chatEl.style.top = (-CROP_TOP) + 'px';
+        chatEl.style.height = 'calc(100% + ' + (CROP_TOP + CROP_BOTTOM) + 'px)';
         place(setupEl, g);
         var sg = g.slot;
         slot.style.display = sg ? '' : 'none';
@@ -72,9 +80,9 @@
       }
 
       function loadChat() {
-        if (!channel) { chatEl.style.display = 'none'; setupEl.style.display = 'flex'; return; }
+        if (!channel) { boxEl.style.display = 'none'; setupEl.style.display = 'flex'; return; }
         setupEl.style.display = 'none';
-        chatEl.style.display = '';
+        boxEl.style.display = '';
         var src = chatSrc();
         if (chatEl.getAttribute('src') !== src) chatEl.setAttribute('src', src);
       }
