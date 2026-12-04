@@ -6,101 +6,96 @@
   <link rel="stylesheet" href="assets/css/fonts.css">
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-    /* Capa 1: el chat oficial de Twitch (embed), sin modificar. */
-    /* La ventana muestra solo la franja de mensajes: el encabezado y la caja para escribir quedan fuera de cuadro. */
-    #chatbox { position: absolute; overflow: hidden; z-index: 1; background: #18181b; }
-    #chat { position: absolute; left: 0; width: 100%; border: 0; background: transparent; }
-    /* Capa 2: el marco, con la ventana central transparente. */
+
+    /* Capa 1: los mensajes, sobre fondo transparente */
+    #msgs {
+      position: absolute; z-index: 1; box-sizing: border-box; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 10px 12px 12px;
+      font: 600 var(--fs, 16px)/1.45 'RL Inter', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #efeff1;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+              mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+    }
+    .msg {
+      flex: none; padding: 3px 0; overflow-wrap: anywhere; word-break: normal;
+      /* contorno suave para que se lea sobre cualquier imagen del stream */
+      text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px rgba(0,0,0,.9);
+      animation: in .25s ease-out both;
+    }
+    .msg .bd { width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .25em; filter: drop-shadow(0 0 1px rgba(0,0,0,.8)); }
+    .msg .nm { font-weight: 800; }
+    .msg .tx { font-weight: 500; }
+    .msg .em { height: 1.75em; vertical-align: middle; margin: -.35em .05em -.25em; filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* Capa 2: el marco, con la ventana central transparente */
     #frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
     #frame svg { display: block; width: 100%; height: 100%; }
-    /* Contenedor reservado para la futura animación de redes sociales (por ahora vacío). */
+    /* Contenedor reservado para la futura animación de redes sociales (por ahora vacío) */
     #social-slot { position: absolute; overflow: hidden; pointer-events: none; z-index: 3; }
+
     #setup {
       position: absolute; z-index: 1; display: none; align-items: center; justify-content: center; text-align: center;
-      font: 500 14px/1.5 'RL Inter', system-ui, sans-serif; color: rgba(255,255,255,.75); background: #0c0c0f;
+      font: 500 14px/1.5 'RL Inter', system-ui, sans-serif; color: rgba(255,255,255,.8);
+      text-shadow: 0 1px 3px #000;
     }
-    #setup b { display: block; font: 800 15px/1.3 'RL Inter Display', system-ui, sans-serif; color: #fff; margin-bottom: 6px; letter-spacing: .02em; }
-    #setup code { color: #fff; background: rgba(255,255,255,.1); padding: 1px 6px; border-radius: 4px; }
+    #setup b { display: block; font: 800 15px/1.3 'RL Inter Display', system-ui, sans-serif; color: #fff; margin-bottom: 6px; }
+    #setup code { color: #fff; background: rgba(0,0,0,.5); padding: 1px 6px; border-radius: 4px; }
     .preload { position: absolute; opacity: 0; pointer-events: none; font: 800 12px 'RL Inter Display'; }
   </style>
 </head>
 <body>
   <span class="preload">A</span>
-  <div id="chatbox"><iframe id="chat" title="Chat de Twitch" scrolling="no"></iframe></div>
+  <div id="msgs" aria-live="polite"></div>
   <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
   <div id="frame"></div>
   <div id="social-slot"></div>
 
   <script src="assets/js/crest.js"></script>
   <script src="assets/js/frame.js"></script>
+  <script src="assets/js/irc.js"></script>
+  <script src="assets/js/emotes.js"></script>
+  <script src="assets/js/messages.js"></script>
   <script>
     (function () {
-      var OVERLAP = 4;   // el chat entra unos píxeles por debajo del marco: nunca se ve un filo
       var params = new URLSearchParams(location.search);
       var S = RLFrame.fromQuery(location.search);
       var channel = (params.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
-      var theme = params.get('theme') === 'light' ? 'light' : 'dark';
-      // Cuánto del chat de Twitch queda fuera de cuadro (px): arriba el encabezado, abajo la caja para escribir.
-      var CROP_TOP = num(params.get('ctop'), 124), CROP_BOTTOM = num(params.get('cbot'), 92);
-      function num(v, d) { var n = parseInt(v, 10); return isNaN(n) ? d : Math.max(0, Math.min(400, n)); }
-      var boxEl = document.getElementById('chatbox');
-      var chatEl = document.getElementById('chat'), setupEl = document.getElementById('setup');
+      var fs = parseInt(params.get('size'), 10);
+      var msgsEl = document.getElementById('msgs'), setupEl = document.getElementById('setup');
       var host = document.getElementById('frame'), slot = document.getElementById('social-slot');
-
-      // Chat oficial de Twitch. Twitch exige declarar el dominio que lo muestra (parent).
-      function chatSrc() {
-        var parents = [location.hostname];
-        try {
-          var anc = location.ancestorOrigins;   // por si la página se muestra dentro de otra
-          for (var i = 0; anc && i < anc.length; i++) parents.push(new URL(anc[i]).hostname);
-        } catch (e) {}
-        var q = parents.filter(function (h, i, a) { return h && a.indexOf(h) === i; })
-          .map(function (h) { return 'parent=' + encodeURIComponent(h); }).join('&');
-        return 'https://www.twitch.tv/embed/' + encodeURIComponent(channel) + '/chat?' + q + (theme === 'dark' ? '&darkpopout' : '');
-      }
+      if (fs >= 10 && fs <= 40) msgsEl.style.setProperty('--fs', fs + 'px');
 
       function place(el, g) {
-        el.style.left = (g.ix - OVERLAP) + 'px';
-        el.style.top = (g.iy - OVERLAP) + 'px';
-        el.style.width = (g.iw + OVERLAP * 2) + 'px';
-        el.style.height = (g.ih + OVERLAP * 2) + 'px';
+        el.style.left = g.ix + 'px'; el.style.top = g.iy + 'px';
+        el.style.width = g.iw + 'px'; el.style.height = g.ih + 'px';
+        el.style.borderRadius = g.ir + 'px';
       }
 
       function render() {
         var W = Math.max(200, window.innerWidth), H = Math.max(240, window.innerHeight);
         var res = RLFrame.build(W, H, S), g = res.geo;
         host.innerHTML = res.svg;
-        place(boxEl, g);
-        chatEl.style.top = (-CROP_TOP) + 'px';
-        chatEl.style.height = 'calc(100% + ' + (CROP_TOP + CROP_BOTTOM) + 'px)';
+        place(msgsEl, g);
         place(setupEl, g);
+        // los mensajes empiezan debajo del escudo, que cruza el borde superior de la ventana
+        if (g.crest) msgsEl.style.paddingTop = Math.max(10, Math.round(g.crest.y + g.crest.h - g.iy + 6)) + 'px';
         var sg = g.slot;
         slot.style.display = sg ? '' : 'none';
         if (sg) { slot.style.left = sg.x + 'px'; slot.style.top = sg.y + 'px'; slot.style.width = sg.w + 'px'; slot.style.height = sg.h + 'px'; }
       }
 
-      function loadChat() {
-        if (!channel) { boxEl.style.display = 'none'; setupEl.style.display = 'flex'; return; }
-        setupEl.style.display = 'none';
-        boxEl.style.display = '';
-        var src = chatSrc();
-        if (chatEl.getAttribute('src') !== src) chatEl.setAttribute('src', src);
-      }
-
       var t;
       window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(render, 60); });
-      // Ajustes en vivo desde el configurador
       window.addEventListener('message', function (e) {
-        if (!e.data || e.data.type !== 'redline-frame:settings') return;
-        var p = new URLSearchParams(e.data.query);
-        S = RLFrame.fromQuery(e.data.query);
-        channel = (p.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
-        theme = p.get('theme') === 'light' ? 'light' : 'dark';
-        render(); loadChat();
+        if (e.data && e.data.type === 'redline-frame:settings') { S = RLFrame.fromQuery(e.data.query); render(); }
       });
       render();
-      loadChat();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      if (!channel) { msgsEl.style.display = 'none'; setupEl.style.display = 'flex'; }
+      else window.RLChat = RLMessages.start(msgsEl, channel);
     })();
   </script>
 </body>
