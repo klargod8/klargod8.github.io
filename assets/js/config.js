@@ -5,7 +5,7 @@
   'use strict';
 
   var F = window.RLFrame;
-  var STORE = 'redline-web:settings', STORE_CH = 'redline-web:channel', STORE_TH = 'redline-web:theme';
+  var STORE = 'redline-web:settings:v2', STORE_CH = 'redline-web:channel', STORE_TH = 'redline-web:theme';
   var OVERLAP = 4;   // px que el chat se mete por debajo del marco (oculta los bordes)
   var $ = function (id) { return document.getElementById(id); };
 

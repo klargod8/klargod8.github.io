@@ -6,6 +6,8 @@
   <link rel="stylesheet" href="assets/css/fonts.css">
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    /* El diseño tiene proporciones fijas y se escala entero para entrar en la fuente, sin deformarse */
+    #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
     /* Capa 1: los mensajes, sobre fondo transparente */
     #msgs {
@@ -47,10 +49,12 @@
 </head>
 <body>
   <span class="preload">A</span>
-  <div id="msgs" aria-live="polite"></div>
-  <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
-  <div id="frame"></div>
-  <div id="social-slot"></div>
+  <div id="stage">
+    <div id="msgs" aria-live="polite"></div>
+    <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
+    <div id="frame"></div>
+    <div id="social-slot"></div>
+  </div>
 
   <script src="assets/js/crest.js"></script>
   <script src="assets/js/frame.js"></script>
@@ -74,7 +78,12 @@
       }
 
       function render() {
-        var W = Math.max(200, window.innerWidth), H = Math.max(240, window.innerHeight);
+        var W = S.w, H = S.h;
+        var stage = document.getElementById('stage');
+        var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+        var k = Math.min(vw / W, vh / H);
+        stage.style.width = W + 'px'; stage.style.height = H + 'px';
+        stage.style.transform = 'translate(' + Math.round((vw - W * k) / 2) + 'px,' + Math.round((vh - H * k) / 2) + 'px) scale(' + k + ')';
         var res = RLFrame.build(W, H, S), g = res.geo;
         host.innerHTML = res.svg;
         place(msgsEl, g);

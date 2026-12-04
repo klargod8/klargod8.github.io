@@ -7,8 +7,8 @@
 
   /* ---- Ajustes: viajan en la URL; solo se escriben los que cambian -------- */
   var SCHEMA = {
-    w:        { t: 'n', d: 460, min: 200, max: 2000 },  // tamaño (referencia para el configurador)
-    h:        { t: 'n', d: 860, min: 240, max: 2400 },
+    w:        { t: 'n', d: 400, min: 200, max: 2000 },  // tamaño (referencia para el configurador)
+    h:        { t: 'n', d: 940, min: 240, max: 2400 },
     side:     { t: 'n', d: 12,  min: 4,   max: 48 },    // grosor de los laterales
     head:     { t: 'n', d: 70,  min: 40,  max: 200 },   // alto de la cabecera (el escudo queda montado sobre su borde inferior)
     foot:     { t: 'n', d: 46,  min: 0,   max: 90 },    // alto del pie (0 = sin pie)
@@ -16,7 +16,7 @@
     iradius:  { t: 'n', d: 8,   min: 0,   max: 30 },    // redondeo de la ventana del chat
     cut:      { t: 'n', d: 22,  min: 0,   max: 60 },    // corte diagonal (esquina superior derecha)
     title:    { t: 's', d: 'CHAT' },
-    crest:    { t: 'n', d: 26,  min: 12,  max: 45 },    // ancho del escudo (% del ancho del marco)
+    crest:    { t: 'n', d: 24,  min: 12,  max: 45 },    // ancho del escudo (% del ancho del marco)
     slotw:    { t: 'n', d: 52,  min: 20,  max: 90 },    // ancho del espacio para redes (% del ancho)
     accent:   { t: 'c', d: 'e8112d' },
     panel:    { t: 'c', d: '0e0e11' },
@@ -66,10 +66,19 @@
     var fw = x1 - x0, fh = y1 - y0;
     var head = Math.min(o.head, fh * .45);
     var foot = o.foot;
+    // título y escudo: el escudo va centrado sobre la línea cabecera/chat y su mitad superior
+    // tiene que quedar siempre por debajo de la palabra del título, sin tocarla
+    var tSize = clamp(Math.round(fw * .05), 14, 30);
+    var cw = 0, ch = 0, crest = global.RL_CREST;
+    if (crest) { cw = fw * o.crest / 100; ch = cw * crest.h / crest.w; }
+    var padTop = Math.max(14, head * .12);
+    var titleBottom = o.title ? padTop + tSize * .73 : 0;
+    var need = titleBottom + (o.title ? Math.max(10, tSize * .5) : 8) + ch / 2;
+    if (head < need) { head = need; padTop = Math.max(14, head * .12); head = Math.max(head, padTop + tSize * .73 + Math.max(10, tSize * .5) + ch / 2); }
     var ix = x0 + o.side, iy = y0 + head;
     var iw = Math.max(20, fw - o.side * 2);
     var ih = Math.max(20, fh - head - (foot > 0 ? foot : o.side));
-    return { m: m, x0: x0, y0: y0, x1: x1, y1: y1, head: head, foot: foot, ix: ix, iy: iy, iw: iw, ih: ih,
+    return { tSize: tSize, padTop: padTop, cw: cw, ch: ch, m: m, x0: x0, y0: y0, x1: x1, y1: y1, head: head, foot: foot, ix: ix, iy: iy, iw: iw, ih: ih,
       ir: Math.min(o.iradius, iw / 2, ih / 2), r: Math.min(o.radius, fw / 4, fh / 4), c: Math.min(o.cut, head - 6, fw / 4) };
   }
 
@@ -177,12 +186,12 @@
 
     /* cabecera: título centrado con detalles + escudo debajo */
     var fwid = g.x1 - g.x0, cx = (g.x0 + g.x1) / 2;
-    var tSize = clamp(Math.round(fwid * .05), 14, 30);
+    var tSize = g.tSize;
     var tSp = +(tSize * .34).toFixed(1);
     var tFont = '800 ' + tSize + 'px ' + D;
     var title = o.title || '';
     var tw = title ? measure(title, tFont, tSp) - tSp : 0;      // ancho visible (sin el espaciado final)
-    var padTop = Math.max(14, g.head * .12);
+    var padTop = g.padTop;
     var ty = g.y0 + padTop + tSize * .73;                        // línea base
     var tmid = ty - tSize * .36;                                 // centro óptico del texto
 
@@ -233,8 +242,7 @@
        (mitad superior sobre la cabecera, mitad inferior sobre el área del chat) */
     var crest = global.RL_CREST;
     if (crest) {
-      var cw = (g.x1 - g.x0) * o.crest / 100;
-      var ch = cw * crest.h / crest.w;
+      var cw = g.cw, ch = g.ch;
       var ccx = (g.x0 + g.x1) / 2, ccy = g.iy;
       s.push('<image href="' + crest.src + '" x="' + f(ccx - cw / 2) + '" y="' + f(ccy - ch / 2) + '" width="' + f(cw) + '" height="' + f(ch) + '" preserveAspectRatio="xMidYMid meet" filter="url(#' + id + 'cs)"/>');
       g.crest = { x: ccx - cw / 2, y: ccy - ch / 2, w: cw, h: ch };
