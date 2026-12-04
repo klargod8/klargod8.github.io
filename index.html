@@ -41,7 +41,7 @@
       var channel = (params.get('channel') || '').replace(/^[#@]/, '').trim().toLowerCase();
       var theme = params.get('theme') === 'light' ? 'light' : 'dark';
       // Cuánto del chat de Twitch queda fuera de cuadro (px): arriba el encabezado, abajo la caja para escribir.
-      var CROP_TOP = num(params.get('ctop'), 112), CROP_BOTTOM = num(params.get('cbot'), 92);
+      var CROP_TOP = num(params.get('ctop'), 124), CROP_BOTTOM = num(params.get('cbot'), 92);
       function num(v, d) { var n = parseInt(v, 10); return isNaN(n) ? d : Math.max(0, Math.min(400, n)); }
       var boxEl = document.getElementById('chatbox');
       var chatEl = document.getElementById('chat'), setupEl = document.getElementById('setup');
