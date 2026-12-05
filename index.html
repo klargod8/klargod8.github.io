@@ -9,7 +9,14 @@
     /* El diseño tiene proporciones fijas y se escala entero para entrar en la fuente, sin deformarse */
     #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
-    /* Capa 1: los mensajes, sobre fondo transparente */
+    /* Capa 0: fondo negro del área del chat con las siglas C.A.I. como marca de agua */
+    #chatbg {
+      position: absolute; z-index: 0; overflow: hidden;
+      background: radial-gradient(120% 65% at 50% 42%, #0e0e11 0%, #050506 55%, #000 100%);
+    }
+    #chatbg svg { position: absolute; left: 9%; width: 82%; top: 44%; transform: translateY(-50%); overflow: visible; }
+
+    /* Capa 1: los mensajes */
     #msgs {
       position: absolute; z-index: 1; box-sizing: border-box; overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
@@ -50,6 +57,9 @@
 <body>
   <span class="preload">A</span>
   <div id="stage">
+    <div id="chatbg" aria-hidden="true">
+      <svg viewBox="0 0 300 110"><text id="cai" x="150" y="86" text-anchor="middle" font-family="'RL Inter Display','RL Inter',system-ui,sans-serif" font-weight="800" font-size="92" letter-spacing="5" fill="#e8112d" fill-opacity=".11">C.A.I.</text></svg>
+    </div>
     <div id="msgs" aria-live="polite"></div>
     <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
     <div id="frame"></div>
@@ -87,6 +97,8 @@
         var res = RLFrame.build(W, H, S), g = res.geo;
         host.innerHTML = res.svg;
         place(msgsEl, g);
+        place(document.getElementById('chatbg'), g);
+        document.getElementById('cai').setAttribute('fill', '#' + S.accent);
         place(setupEl, g);
         // los mensajes empiezan debajo del escudo, que cruza el borde superior de la ventana
         if (g.crest) msgsEl.style.paddingTop = Math.max(10, Math.round(g.crest.y + g.crest.h - g.iy + 6)) + 'px';
