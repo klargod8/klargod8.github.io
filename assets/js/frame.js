@@ -8,8 +8,8 @@
   /* ---- Ajustes: viajan en la URL; solo se escriben los que cambian -------- */
   var SCHEMA = {
     w:        { t: 'n', d: 400, min: 200, max: 2000 },  // tamaño (referencia para el configurador)
-    h:        { t: 'n', d: 940, min: 240, max: 2400 },
-    side:     { t: 'n', d: 12,  min: 4,   max: 48 },    // grosor de los laterales
+    h:        { t: 'n', d: 880, min: 240, max: 2400 },
+    side:     { t: 'n', d: 18,  min: 4,   max: 48 },    // grosor de los laterales
     head:     { t: 'n', d: 70,  min: 40,  max: 200 },   // alto de la cabecera (el escudo queda montado sobre su borde inferior)
     foot:     { t: 'n', d: 46,  min: 0,   max: 90 },    // alto del pie (0 = sin pie)
     radius:   { t: 'n', d: 16,  min: 0,   max: 40 },    // redondeo exterior
