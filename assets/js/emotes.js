@@ -39,7 +39,7 @@
       var host = d.host;
       if (!host || !host.url) return;
       var files = (host.files || []).filter(function (f) { return /\.webp$/.test(f.name); });
-      var pick = files.filter(function (f) { return /^2x/.test(f.name); })[0] || files[files.length - 1];
+      var pick = files.filter(function (f) { return /^4x/.test(f.name); })[0] || files[files.length - 1];
       if (!pick) return;
       // flag 256 = zero‑width (se superpone al emote anterior)
       add(e.name, abs(host.url) + '/' + pick.name, ((e.flags | 0) & 1) || ((d.flags | 0) & 256), prio);
@@ -50,7 +50,7 @@
   var BTTV_ZW = { 'SoSnowy': 1, 'IceCold': 1, 'SantaHat': 1, 'TopHat': 1, 'ReinDeer': 1, 'CandyCane': 1, 'cvMask': 1, 'cvHazmat': 1 };
   function bttv(list, prio) {
     (list || []).forEach(function (e) {
-      add(e.code, 'https://cdn.betterttv.net/emote/' + e.id + '/2x', BTTV_ZW[e.code], prio);
+      add(e.code, 'https://cdn.betterttv.net/emote/' + e.id + '/3x', BTTV_ZW[e.code], prio);
     });
   }
 
@@ -59,7 +59,7 @@
     if (!data || !data.sets) return;
     Object.keys(data.sets).forEach(function (k) {
       (data.sets[k].emoticons || []).forEach(function (e) {
-        var u = e.animated ? (e.animated['2'] || e.animated['1']) : (e.urls['2'] || e.urls['1']);
+        var u = e.animated ? (e.animated['4'] || e.animated['2'] || e.animated['1']) : (e.urls['4'] || e.urls['2'] || e.urls['1']);
         add(e.name, abs(u), false, prio);
       });
     });

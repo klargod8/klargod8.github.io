@@ -138,7 +138,7 @@
     }
 
     var s = [];
-    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">');
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">');
 
     /* defs */
     s.push('<defs>');
@@ -218,7 +218,8 @@
         s.push('<rect x="' + f(l1 - 2.5) + '" y="' + f(tmid - 2.5) + '" width="5" height="5" fill="' + A + '" transform="rotate(45 ' + f(l1) + ' ' + f(tmid) + ')"/>');
         s.push('<rect x="' + f(r1 - 2.5) + '" y="' + f(tmid - 2.5) + '" width="5" height="5" fill="' + A + '" transform="rotate(45 ' + f(r1) + ' ' + f(tmid) + ')"/>');
       }
-      s.push(text(cx - tw / 2, ty, title, tSize, 800, '#fff', tSp, null, D, ' filter="url(#' + id + 'ts)"'));
+      s.push(text(cx - tw / 2, ty + 1, title, tSize, 800, 'rgba(0,0,0,.6)', tSp, null, D));   // sombra nítida, sin filtro
+      s.push(text(cx - tw / 2, ty, title, tSize, 800, '#fff', tSp, null, D));
     }
 
     /* ventana: hundido + filete */

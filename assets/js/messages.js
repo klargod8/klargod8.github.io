@@ -103,7 +103,7 @@
         if (!badges[k] || !BADGES[k]) return;
         if (k === 'moderator' && badges.lead_moderator) return;
         var b = new Image();
-        b.className = 'bd'; b.alt = ''; b.src = BADGE + BADGES[k] + '/2';
+        b.className = 'bd'; b.alt = ''; b.src = BADGE + BADGES[k] + '/3';
         b.onerror = function () { b.remove(); };
         line.appendChild(b);
       });

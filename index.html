@@ -7,7 +7,8 @@
   <style>
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
     /* El diseño tiene proporciones fijas y se escala entero para entrar en la fuente, sin deformarse */
-    #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    #wrap { position: absolute; left: 0; top: 0; }
+    #stage { position: relative; }
 
     /* Capa 0: fondo negro del área del chat con las siglas C.A.I. como marca de agua */
     #chatbg {
@@ -28,15 +29,14 @@
     }
     .msg {
       flex: none; padding: 3px 0; overflow-wrap: anywhere; word-break: normal;
-      /* contorno suave para que se lea sobre cualquier imagen del stream */
-      text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px rgba(0,0,0,.9);
+      text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
       animation: in .25s ease-out both;
     }
-    .msg .bd { width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .25em; filter: drop-shadow(0 0 1px rgba(0,0,0,.8)); }
+    .msg .bd { width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-right: .25em; }
     .msg .nm { font-weight: 800; }
     .msg .tx { font-weight: 500; }
-    .msg .em { height: 1.75em; vertical-align: middle; margin: -.35em .05em -.25em; filter: drop-shadow(0 0 1px rgba(0,0,0,.7)); }
-    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .msg .em { height: 1.75em; vertical-align: middle; margin: -.35em .05em -.25em; }
+    @keyframes in { from { opacity: 0; } to { opacity: 1; } }
 
     /* Capa 2: el marco, con la ventana central transparente */
     #frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -56,7 +56,7 @@
 </head>
 <body>
   <span class="preload">A</span>
-  <div id="stage">
+  <div id="wrap"><div id="stage">
     <div id="chatbg" aria-hidden="true">
       <svg viewBox="0 0 300 110"><text id="cai" x="150" y="86" text-anchor="middle" font-family="'RL Inter Display','RL Inter',system-ui,sans-serif" font-weight="800" font-size="92" letter-spacing="5" fill="#e8112d" fill-opacity=".11">C.A.I.</text></svg>
     </div>
@@ -64,7 +64,7 @@
     <div id="setup"><div><b>Falta el canal</b>Agregá <code>?channel=tucanal</code> al final de la dirección.</div></div>
     <div id="frame"></div>
     <div id="social-slot"></div>
-  </div>
+  </div></div>
 
   <script src="assets/js/crest.js"></script>
   <script src="assets/js/frame.js"></script>
@@ -89,11 +89,15 @@
 
       function render() {
         var W = S.w, H = S.h;
-        var stage = document.getElementById('stage');
+        // El diseño se vuelve a dibujar a la resolución real de la fuente (zoom vectorial):
+        // textos, bordes y formas quedan nítidos a cualquier tamaño, nada se estira como imagen.
+        var stage = document.getElementById('stage'), wrap = document.getElementById('wrap');
         var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
         var k = Math.min(vw / W, vh / H);
         stage.style.width = W + 'px'; stage.style.height = H + 'px';
-        stage.style.transform = 'translate(' + Math.round((vw - W * k) / 2) + 'px,' + Math.round((vh - H * k) / 2) + 'px) scale(' + k + ')';
+        stage.style.zoom = k;
+        wrap.style.left = Math.round((vw - W * k) / 2) + 'px';
+        wrap.style.top = Math.round((vh - H * k) / 2) + 'px';
         var res = RLFrame.build(W, H, S), g = res.geo;
         host.innerHTML = res.svg;
         place(msgsEl, g);
