@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Redes sociales en la placa inferior del marco.
+   Se muestran de a una: entra desde la derecha, queda ~40 s y sale hacia la
+   izquierda; después entra la siguiente. Íconos lineales genéricos (no son
+   los logos de las marcas), en el color de acento del marco.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var ICONS = {
+    // cámara
+    camera: '<rect x="2.5" y="5" width="15" height="11" rx="2.5"/><path d="M7 5l1.3-2h3.4L13 5"/><circle cx="10" cy="10.5" r="3"/>',
+    // botón de play
+    play: '<circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.6-2.8z"/>',
+    // nota musical
+    note: '<path d="M8 15V4.5l8-1.8V13"/><circle cx="5.8" cy="15" r="2.2"/><circle cx="13.8" cy="13" r="2.2"/>',
+    // señal de transmisión en vivo
+    live: '<circle cx="10" cy="10" r="1.6"/><path d="M6.6 6.6a4.8 4.8 0 0 0 0 6.8M13.4 6.6a4.8 4.8 0 0 1 0 6.8M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12"/>',
+    // auriculares
+    headset: '<path d="M3.5 12.5V10a6.5 6.5 0 0 1 13 0v2.5"/><rect x="2.5" y="11.5" width="3.5" height="5" rx="1.4"/><rect x="14" y="11.5" width="3.5" height="5" rx="1.4"/>'
+  };
+
+  var NETWORKS = [
+    { net: 'Instagram', user: 'Klarki8twitch', icon: 'camera' },
+    { net: 'YouTube', user: 'Klargod8', icon: 'play' },
+    { net: 'TikTok', user: 'Klargod', icon: 'note' },
+    { net: 'Twitch', user: 'Klarki8', icon: 'live' },
+    { net: 'Discord', user: '939 mb', icon: 'headset' }
+  ];
+
+  var IN = 900, OUT = 700;   // ms de entrada y salida
+
+  function start(slot, opts) {
+    opts = opts || {};
+    var hold = opts.hold || 40000;   // tiempo visible de cada red (entre 30 y 50 s)
+    var i = 0, timer = null;
+
+    function item(n) {
+      var el = document.createElement('div');
+      el.className = 'soc';
+      el.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true">' + ICONS[n.icon] + '</svg>' +
+        '<span class="net"></span><span class="user"></span>';
+      el.querySelector('.net').textContent = n.net;
+      el.querySelector('.user').textContent = n.user;
+      return el;
+    }
+
+    function show() {
+      var el = item(NETWORKS[i]);
+      slot.appendChild(el);
+      // si el texto no entra en la placa, se achica proporcionalmente
+      var fs = 12;
+      function contentWidth() {
+        var w = 0, kids = el.children;
+        for (var k = 0; k < kids.length; k++) w += kids[k].getBoundingClientRect().width;
+        return w + (kids.length - 1) * fs * .5;
+      }
+      el.style.fontSize = fs + 'px';
+      var room = slot.getBoundingClientRect().width * .86;
+      while (contentWidth() > room && fs > 8) { fs -= .5; el.style.fontSize = fs + 'px'; room = slot.getBoundingClientRect().width * .86; }
+      void el.offsetWidth;
+      el.classList.add('in');
+      timer = setTimeout(function () {
+        el.classList.remove('in');
+        el.classList.add('out');
+        setTimeout(function () {
+          el.remove();
+          i = (i + 1) % NETWORKS.length;
+          show();
+        }, OUT);
+      }, IN + hold);
+    }
+
+    show();
+    return { stop: function () { clearTimeout(timer); } };
+  }
+
+  global.RLSocial = { start: start };
+})(window);

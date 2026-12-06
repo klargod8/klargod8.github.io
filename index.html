@@ -43,6 +43,18 @@
     #frame svg { display: block; width: 100%; height: 100%; }
     /* Contenedor reservado para la futura animación de redes sociales (por ahora vacío) */
     #social-slot { position: absolute; overflow: hidden; pointer-events: none; z-index: 3; }
+    /* Redes sociales: una a la vez, entran por la derecha y salen por la izquierda */
+    .soc {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5em;
+      white-space: nowrap; font-family: 'RL Inter', system-ui, sans-serif; color: #fff;
+      -webkit-font-smoothing: antialiased;
+      transform: translateX(105%); opacity: 0;
+    }
+    .soc.in { transform: none; opacity: 1; transition: transform .9s cubic-bezier(.22,.8,.24,1), opacity .6s ease-out; }
+    .soc.out { transform: translateX(-105%); opacity: 0; transition: transform .7s cubic-bezier(.55,0,.75,.2), opacity .7s ease-in; }
+    .soc svg { width: 1.3em; height: 1.3em; flex: none; fill: none; stroke: var(--acc, #e8112d); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .soc .net { font-size: .62em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+    .soc .user { font-size: 1em; font-weight: 600; letter-spacing: .01em; }
 
     #setup {
       position: absolute; z-index: 1; display: none; align-items: center; justify-content: center; text-align: center;
@@ -71,6 +83,7 @@
   <script src="assets/js/irc.js"></script>
   <script src="assets/js/emotes.js"></script>
   <script src="assets/js/messages.js"></script>
+  <script src="assets/js/social.js"></script>
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
@@ -118,6 +131,11 @@
       });
       render();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+      // redes sociales en la placa inferior (tiempo visible: 40 s cada una)
+      slot.style.setProperty('--acc', '#' + S.accent);
+      var hold = parseInt(params.get('shold'), 10);
+      RLSocial.start(slot, { hold: hold > 0 ? hold * 1000 : 40000 });
 
       if (!channel) { msgsEl.style.display = 'none'; setupEl.style.display = 'flex'; }
       else window.RLChat = RLMessages.start(msgsEl, channel);
