@@ -12,8 +12,8 @@
     camera: '<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="4.6"/><circle cx="10" cy="10" r="3.9"/><circle cx="14.7" cy="5.3" r=".35"/>',
     // botón de play
     play: '<circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.6-2.8z"/>',
-    // nota musical
-    note: '<path d="M8 15V4.5l8-1.8V13"/><circle cx="5.8" cy="15" r="2.2"/><circle cx="13.8" cy="13" r="2.2"/>',
+    // logo de TikTok
+    note: '<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="4.6"/><path d="M10.9 5v7a2.4 2.4 0 1 1-2.4-2.4"/><path d="M10.9 5c0 1.4 1.3 2.6 3.2 2.6"/>',
     // señal de transmisión en vivo
     live: '<circle cx="10" cy="10" r="1.6"/><path d="M6.6 6.6a4.8 4.8 0 0 0 0 6.8M13.4 6.6a4.8 4.8 0 0 1 0 6.8M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12"/>',
     // auriculares
