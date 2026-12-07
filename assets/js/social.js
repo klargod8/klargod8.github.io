@@ -1,6 +1,6 @@
 /* ==========================================================================
    Redes sociales en la placa inferior del marco.
-   Se muestran de a una: entra desde la derecha, queda ~40 s y sale hacia la
+   Se muestran de a una: entra desde la derecha, queda ~20 s y sale hacia la
    izquierda; después entra la siguiente. Íconos lineales genéricos (no son
    los logos de las marcas), en el color de acento del marco.
    ========================================================================== */
@@ -32,7 +32,7 @@
 
   function start(slot, opts) {
     opts = opts || {};
-    var hold = opts.hold || 40000;   // tiempo visible de cada red (entre 30 y 50 s)
+    var hold = opts.hold || 20000;   // tiempo visible de cada red (20 s)
     var i = 0, timer = null;
 
     function item(n) {
