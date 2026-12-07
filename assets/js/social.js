@@ -8,8 +8,8 @@
   'use strict';
 
   var ICONS = {
-    // cámara
-    camera: '<rect x="2.5" y="5" width="15" height="11" rx="2.5"/><path d="M7 5l1.3-2h3.4L13 5"/><circle cx="10" cy="10.5" r="3"/>',
+    // logo de Instagram
+    camera: '<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="4.6"/><circle cx="10" cy="10" r="3.9"/><circle cx="14.7" cy="5.3" r=".35"/>',
     // botón de play
     play: '<circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.6-2.8z"/>',
     // nota musical
