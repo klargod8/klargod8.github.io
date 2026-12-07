@@ -10,8 +10,8 @@
   var ICONS = {
     // logo de Instagram
     camera: '<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="4.6"/><circle cx="10" cy="10" r="3.9"/><circle cx="14.7" cy="5.3" r=".35"/>',
-    // botón de play
-    play: '<circle cx="10" cy="10" r="7.5"/><path d="M8.5 7.2v5.6l4.6-2.8z"/>',
+    // logo de YouTube
+    play: '<rect x="1.8" y="4.2" width="16.4" height="11.6" rx="3.8"/><path d="M8.4 7.4v5.2l4.4-2.6z"/>',
     // logo de TikTok
     note: '<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="4.6"/><path d="M10.9 5v7a2.4 2.4 0 1 1-2.4-2.4"/><path d="M10.9 5c0 1.4 1.3 2.6 3.2 2.6"/>',
     // señal de transmisión en vivo
